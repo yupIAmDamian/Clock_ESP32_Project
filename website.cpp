@@ -12,6 +12,7 @@ const int ALARM_PIN = 16;
 const int BUTTON_PIN = 17;
 
 int currentState;
+String lastBuzzed = "";
 
 WebServer server(80);
 
@@ -32,9 +33,8 @@ bool handleInvalidState(){
   return false;
 }
 
-String lastBuzzed = "";
-
 void handleRoot() {
+  Serial.println("-----------Connected-----------");
   server.send_P(200, "text/html; charset=utf-8", PAGE_HTML);
 }
 
@@ -44,15 +44,10 @@ void handleCreate(){
   }
   AlarmsSet alarm = recieveAlarmJson(server.arg("plain"));
   completeAlarms.insert(completeAlarms.end(), alarm);
-  Serial.println(completeAlarms.size());
-  for (int i = 0; i<completeAlarms.size();i++) {
-    Serial.println(
-      String(completeAlarms[i].id) + "/" +
-      completeAlarms[i].alarmName + "/" +
-      String(completeAlarms[i].timeValue)
-    ); 
-  }
-  server.send(200, "application/json", "{\"status\":\"received\"}");
+
+  printAlarms(completeAlarms);
+
+  server.send(200, "application/json", "{\"status\":\"received\", \"id\":"+  String(alarm.id)+", \"action\":\"created\"}");
 }
 
 void handleCheck(){
@@ -64,11 +59,10 @@ void handleCheck(){
     [&alarm](const AlarmsSet& a) {
       return a.id == alarm.id;
     }) - completeAlarms.begin()].checked = alarm.checked;
-  // musia byt premenene inak budu hadzat extremne blbosti
-  for (int i = 0; i<completeAlarms.size();i++) {
-    Serial.println(completeAlarms[i].id + "/"+ completeAlarms[i].alarmName  + "/"+ completeAlarms[i].timeValue);
-  }
-  server.send(200, "application/json", "{\"status\":\"received\"}");
+  
+  printAlarms(completeAlarms);
+
+  server.send(200, "application/json", "{\"status\":\"received\", \"id\":"+  String(alarm.id)+", \"action\":\"checked\"}");
 }
 
 void handleDelete() {
@@ -83,11 +77,10 @@ void handleDelete() {
     [&alarm](const AlarmsSet& a) {
       return a.id == alarm.id;
     }), completeAlarms.end());
-  Serial.println(completeAlarms.size());
-  for (int i = 0; i<completeAlarms.size();i++) {
-    Serial.println(completeAlarms[i].id);
-  }
-  server.send(200, "application/json", "{\"status\":\"received\"}");
+  
+  printAlarms(completeAlarms);
+
+  server.send(200, "application/json", "{\"status\":\"received\", \"id\":"+  String(alarm.id)+", \"action\":\"deletion\"}");
 }
 
 void handleUpdate() {
@@ -101,40 +94,19 @@ void handleUpdate() {
       return a.id == alarm.id;
     }) - completeAlarms.begin()] = alarm;
 
-  for (int i = 0; i<completeAlarms.size();i++) {
-    Serial.println(completeAlarms[i].id + "/"+ completeAlarms[i].alarmName  + "/"+ completeAlarms[i].timeValue);
-  }
-  
-  server.send(200, "application/json", "{\"status\":\"received\"}");
+  printAlarms(completeAlarms);
+
+  server.send(200, "application/json", "{\"status\":\"received\", \"id\":"+ String(alarm.id)+", \"action\":\"update\"}");
 }
 
 void loadAlarms(){
-  //make separate function for this 
-   String jsonPayLoad =  "[";
-  for (int i = 0; i<completeAlarms.size();i++) {
-    jsonPayLoad += sendAlarmJson(completeAlarms[i]);
-    if(i+1 != completeAlarms.size()){
-      jsonPayLoad += ",";
-    }
-  }
-  jsonPayLoad += "]";
-
-  server.send(200,  "application/json", jsonPayLoad);
+  server.send(200,  "application/json", buildAlarmsJson(completeAlarms));
 }
 
 void websiteSetup(const char* ssid, const char*password) {
   pinMode(ALARM_PIN, OUTPUT);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   digitalWrite(ALARM_PIN, LOW);
-
-  // Connect to Wi‑Fi
-  WiFi.begin(ssid, password);
-  Serial.print("Connecting to WiFi");
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-  Serial.println("\nConnected! IP=" + WiFi.localIP().toString());
 
   if(!MDNS.begin(domain)){
     Serial.println("Error setting up MDNS responder!");

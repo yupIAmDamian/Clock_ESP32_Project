@@ -34,3 +34,28 @@ String sendAlarmJson(AlarmsSet alarm) {
     serializeJson(doc, output);  
     return output;
 }
+
+
+String buildAlarmsJson(const vector<AlarmsSet>& completeAlarms) {
+    String jsonPayload = "[";
+    for (size_t i = 0; i < completeAlarms.size(); ++i) {
+        jsonPayload += sendAlarmJson(completeAlarms[i]);
+        if (i + 1 < completeAlarms.size()) {
+            jsonPayload += ",";
+        }
+    }
+    jsonPayload += "]";
+    return jsonPayload;
+}
+
+void printAlarms(const vector<AlarmsSet>& completeAlarms){
+    Serial.println("Alarms length: " + String(completeAlarms.size()));
+
+    for (int i = 0; i<completeAlarms.size();i++) {
+      Serial.println(
+        String(completeAlarms[i].id) + "/" +
+        completeAlarms[i].alarmName + "/" +
+        String(completeAlarms[i].timeValue)
+      ); 
+    }
+}

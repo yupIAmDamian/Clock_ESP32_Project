@@ -133,6 +133,10 @@ static const char PAGE_HTML[] PROGMEM = R"rawliteral(
         createStoredAlarms();
 
         const createAlarm = (id, timeValue, alarmName, checked) => {
+          const setLabelText = (timeValue, alarmName) => {
+            let timeStr = String(timeValue);
+            return `${alarmName} | ${timeStr.slice(0, 2)}:${timeStr.slice(2, 4)}`;
+          };
           const li = document.createElement("li");
           li.classList.add("alarm-item");
           const checkbox = document.createElement("input");
@@ -141,7 +145,7 @@ static const char PAGE_HTML[] PROGMEM = R"rawliteral(
           checkbox.className = "alarm-checkbox";
           checkbox.checked = checked;
           const label = document.createElement("span");
-          label.textContent = `${alarmName} @ ${timeValue}`;
+          label.textContent = setLabelText(timeValue, alarmName);
           label.setAttribute("for", checkbox.id);
 
           const removeButton = document.createElement("button");
@@ -156,8 +160,8 @@ static const char PAGE_HTML[] PROGMEM = R"rawliteral(
           updateButton.textContent = "update";
           updateButton.className = "update-button";
           updateButton.addEventListener("click", () => {
-            //mozno bude robit problem ked potrebuje odkazovat na seba semeho ze checked nemusi byt uplne pravidve
             const { timeValue, alarmName } = getAlarmInfo();
+            label.textContent = setLabelText(timeValue, alarmName);
             sendAlarm("alarm/update", timeValue, alarmName, checkbox.checked, id);
           });
 

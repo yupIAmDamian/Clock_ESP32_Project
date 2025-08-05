@@ -16,4 +16,8 @@ AlarmsSet recieveAlarmJson(String body);
 
 String  sendAlarmJson(AlarmsSet alarm);
 
+String buildAlarmsJson(const vector<AlarmsSet>& completeAlarms);
+
+void printAlarms(const vector<AlarmsSet>& completeAlarms);
+
 #endif 

@@ -7,13 +7,8 @@ const char *ntpServer1 = "pool.ntp.org";
 const char *ntpServer2 = "time.nist.gov";
 const long gmtOffset_sec = 2*3600;
 const int daylightOffset_sec = 2*3600;
-long timezone = -1; 
-byte daysavetime = 1;
 
 const char* time_zone =  "CET-1CEST-2,M3.5.0,M10.5.0/3";;    // Timezone for Slovakia with DST
-//idk why its not working
-
-
 
 void showLocalTime() {
   struct tm timeinfo;
@@ -34,7 +29,6 @@ void timeavailable(struct timeval *t) {
 
 void currentTimeSetup(const char* ssid, const char* password) {
   pinSetup();
-  Serial.begin(115200);
   WiFi.begin(ssid, password);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
